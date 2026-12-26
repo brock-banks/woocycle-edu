@@ -1,0 +1,334 @@
+/* Hallmark · checked: 2026-12-24 · genre: playful (inferred)
+ * floor: 0 FAIL in this file · structural: printed for the owner, not rebuilt
+ * built: the project · redesign: polish · v2.0.0 */
+/* ============================================================
+   RESOURCES — landing page and its three activities.
+   Loads after styles.css and only uses its tokens. Everything
+   here is prefixed rs- so no other page is affected.
+   ============================================================ */
+:root{
+  --rs-sand:#f0dcb4;                 /* the winding path */
+  --rs-sand-edge:#e7cf9f;            /* the darker edge of the brush stroke */
+  --rs-peach:var(--light-orange);
+  --rs-butter:#fff2b8;
+  --rs-peach-deep:#ffc4ab;          /* each card's colour when it is pointed at */
+  --rs-butter-deep:#ffe27d;
+  --rs-blue-deep:#79c3bb;
+  --rs-lilac:#ead3de;
+  --rs-wall:#fff8e4;
+  --rs-cake:#ffeedd;
+  --rs-paper:#fdfcf9;                /* the paper's own tone while its texture loads */
+  --rs-r:28px;
+  --out:cubic-bezier(.16,1,.3,1);
+}
+.rs::before{background-color:var(--rs-paper);}
+.rs h1{font-size:clamp(3.1rem,7vw,6rem); line-height:.76; text-wrap:balance;}
+.rs h2{font-size:clamp(2.2rem,4.2vw,3.4rem); line-height:.84; text-wrap:balance;}
+.rs .rs-intro h2, .rs .rs-letter h2{color:var(--accent);}
+.rs p{text-wrap:pretty;}
+.rs footer{margin-top:0;}
+.rs footer h2{font-size:1rem; line-height:1.5;}
+.rs-btns{display:flex; flex-wrap:wrap; gap:.9rem;}
+.rs-centre{max-width:660px; margin-inline:auto; text-align:center;}
+.rs-centre p{margin-top:1rem; font-size:1.12rem;}
+
+/* ---------- Hero ---------- */
+.rs-hero{
+  display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,1fr); align-items:center;
+  gap:clamp(1.5rem,4vw,4rem);
+  padding-block:clamp(2rem,5vh,3.5rem) clamp(2.5rem,7vh,5rem);
+}
+.rs-hero .lead{margin:1.4rem 0 1.9rem; max-width:44ch;}
+.rs-hero-art{width:100%; height:auto;}
+.rs-hero-inner h1{font-size:clamp(2.9rem,5.8vw,5rem);}
+.rs-hero-inner .lead{margin-bottom:0;}
+.rs-back{margin-bottom:1.1rem; font-weight:700;}
+.rs-back a{display:inline-flex; align-items:center; min-height:44px; color:var(--accent-deep); text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1.5px;}
+.rs-back a:hover{color:var(--accent);}
+
+/* soft organic frame, same shape as the home hero */
+.rs-blob{
+  width:min(100%,460px); justify-self:center; aspect-ratio:1.08; overflow:hidden;
+  border-radius:47% 53% 46% 54% / 55% 47% 53% 45%;
+  background:var(--blue);
+}
+.rs-blob .rs-scene{height:100%; aspect-ratio:auto; border-radius:0;}
+
+/* illustrated scene: backdrop with characters standing on its lower edge */
+.rs-scene{position:relative; overflow:hidden; aspect-ratio:16/10; background:var(--plum);}
+.rs-scene-bg{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+.rs-scene-fg{position:absolute; bottom:0; left:50%; width:88%; max-width:none; height:auto; transform:translateX(-50%);}
+.rs-blob .rs-scene-fg{width:98%;}
+.rs-scene-baby{background:var(--blue);}
+.rs-scene-baby img{position:absolute; left:0; bottom:0; width:100%; height:100%; object-fit:cover; object-position:center 0;}
+/* the cake picture has a white backdrop: tint it so it holds its shape on white */
+.rs-scene-cake{background:var(--rs-cake);}
+.rs-scene-cake img{mix-blend-mode:multiply;}
+
+/* ---------- Landing: the path that carries you to the cards ---------- */
+.rs-trail{position:relative;}
+.rs-trail-path{position:absolute; z-index:-1; left:0; top:min(39vw,545px); width:100%; height:calc(100% - min(39vw,545px)); overflow:visible; pointer-events:none;}
+.rs-trail-path path, .rs-stage-path path{fill:none; stroke:var(--rs-sand); stroke-width:76px; stroke-linecap:round; vector-effect:non-scaling-stroke;}
+.rs-trail-path .edge, .rs-stage-path .edge{stroke:var(--rs-sand-edge); stroke-width:84px;}
+.rs-activities{padding-bottom:clamp(3.5rem,9vh,6rem); scroll-margin-top:90px;}
+.rs-intro{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:1rem clamp(2rem,6vw,6rem); align-items:end; margin-bottom:clamp(2rem,5vh,3rem);}
+.rs-intro h2{max-width:13ch;}
+.rs-intro p{max-width:42ch;}
+
+/* ---------- Activity cards ---------- */
+.rs-cards{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.6rem;}
+.rs-cards.two{grid-template-columns:repeat(2,minmax(0,1fr));}
+.rs-card{
+  position:relative; display:flex; flex-direction:column; overflow:hidden;
+  isolation:isolate; border-radius:var(--rs-r);
+}
+.rs-card::before{content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; background:var(--tint);}
+.rs-card-discussion{--tint:var(--rs-peach); --deep:var(--rs-peach-deep);} .rs-card-bodies{--tint:var(--rs-butter); --deep:var(--rs-butter-deep);} .rs-card-honour{--tint:var(--blue); --deep:var(--rs-blue-deep);}
+.rs-card .rs-scene{aspect-ratio:16/11;}
+.rs-card-body{display:flex; flex-direction:column; align-items:flex-start; flex:1; padding:1.5rem 1.6rem 1.8rem;}
+.rs-tag{margin-bottom:.7rem; font-size:.92rem; font-weight:700; color:var(--accent-deep);}
+.rs-card h3{margin:0 0 .15rem; font-size:1.38rem; line-height:1.25;}
+.rs-card h3 a::after{content:""; position:absolute; inset:0; z-index:1; border-radius:var(--rs-r);}
+.rs-card h3 a:focus-visible{outline:none;}
+.rs-card:has(a:focus-visible){outline:3px solid var(--accent); outline-offset:4px;}
+.rs-card .btn{z-index:2; margin-top:auto;}   /* above the link that covers the card, so it can answer for itself */
+.rs-card-body > p:not(.rs-tag){margin-bottom:1.4rem;}
+
+/* ---------- Coloured bands with a hand-cut edge ---------- */
+.rs-band{position:relative; margin-top:72px; padding-block:clamp(2.5rem,6vh,4rem) clamp(4rem,10vh,6.5rem);}
+.rs-wave{position:absolute; left:0; bottom:calc(100% - 1px); width:100%; height:72px; display:block;}
+.rs-wave-end{top:calc(100% - 1px); bottom:auto; transform:rotate(180deg);}
+.rs-band-peach{background:var(--rs-peach);} .rs-band-peach .rs-wave{color:var(--rs-peach);}
+.rs-band-blue{background:var(--blue);} .rs-band-blue .rs-wave{color:var(--blue);}
+/* a blue band straight after a peach one: the gap behind its wave stays peach */
+.rs-band-peach + .rs-band-blue{margin-top:0; padding-top:calc(72px + 1rem);}
+.rs-band-peach:has(+ .rs-band-blue){padding-bottom:calc(72px + clamp(3rem,8vh,5rem));}
+
+/* ---------- Life-stage arches ---------- */
+.rs-arch{
+  --wall:var(--rs-wall); --h:86%; --cx:50%;
+  position:relative; display:block; overflow:hidden; aspect-ratio:3/4;
+  border-radius:50% 50% 24px 24px / 37.5% 37.5% 24px 24px;
+}
+.rs-arch::before{content:""; position:absolute; inset:0; background:var(--wall);}
+.rs-arch img{position:absolute; left:50%; bottom:0; height:var(--h); width:auto; max-width:none; transform:translateX(calc(var(--cx) * -1));}
+.rs-arch-baby{--wall:var(--blue); --h:71%; --cx:54%;}
+.rs-arch-child{--wall:var(--rs-butter); --h:85%; --cx:51%;}
+.rs-arch-teen{--wall:var(--rs-lilac); --h:89%; --cx:53%;}
+.rs-arch-adult{--wall:var(--blue); --h:86%; --cx:50%;}
+.rs-arch-elder{--wall:var(--rs-butter); --h:84%; --cx:45%;}
+
+/* same portrait as Teenager for now: turned round on another colour */
+#young-adult .rs-arch{--wall:var(--light-orange); transform:scaleX(-1);}
+
+.rs-stages{list-style:none; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(.8rem,2vw,1.6rem); margin-top:clamp(2rem,5vh,3rem);}
+.rs-stages a{display:block; text-align:center;}
+.rs-stage-name{display:inline-block; margin-top:.8rem; font-family:var(--f-display); font-size:clamp(1.5rem,2.4vw,2rem); line-height:1.1;}
+
+
+/* ---------- Support and join ---------- */
+.rs-join{display:grid; grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); gap:1.6rem;}
+.rs-join article{overflow:hidden; border-radius:var(--rs-r); background:var(--surface);}
+.rs-join h2{font-size:clamp(2rem,3.2vw,2.7rem);}
+.rs-join p{margin:.7rem 0 1.5rem;}
+.rs-support{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);}
+.rs-support-copy{align-self:center; padding:clamp(1.6rem,3vw,2.4rem);}
+.rs-support .rs-scene{aspect-ratio:auto; min-height:280px;}
+.rs-support .rs-scene-fg{width:116%;}
+.rs-circle{display:flex; flex-direction:column;}
+.rs-circle img{width:100%; height:170px; object-fit:cover;}
+.rs-circle > div{padding:1.4rem 1.6rem 1.8rem;}
+
+/* ---------- Intro text on the activity pages ---------- */
+.rs-letter{padding-block:clamp(1rem,3vh,2rem) clamp(3rem,8vh,5rem);}
+.rs-letter .lead{margin:1.2rem 0 1rem; max-width:none;}
+
+/* ---------- Discussion questions ---------- */
+.rs-find{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:2rem clamp(2rem,6vw,5rem); align-items:start; padding-bottom:clamp(3rem,8vh,5rem);}
+.rs-tip{display:flex; gap:1rem; margin-top:1.6rem; padding:1.3rem 1.4rem; border-radius:20px; background:var(--rs-butter);}
+.rs-tip svg{flex:none; margin-top:.15rem; color:var(--accent);}
+.rs-questions .faq-item{transition:background-color .4s ease, border-color .4s ease;}
+.rs-questions .faq-item[open]{background:var(--rs-peach); border-color:var(--rs-peach);}
+.rs-questions .faq-item summary{font-size:1.12rem; padding:1.2rem 1.3rem;}
+
+/* prompts as speech bubbles, taking turns from either side */
+.rs-talk{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); gap:2rem clamp(2rem,6vw,5rem);}
+.rs-talk-art{align-self:start; position:sticky; top:110px;}
+.rs-talk-art img{width:min(100%,330px); height:auto; margin-top:1.6rem;}
+.rs-talk-cake img{padding:1.2rem; background:var(--surface); border-radius:20px; transform:rotate(-2.5deg);}
+.rs-bubbles{list-style:none; display:grid; gap:1.5rem;}
+.rs-bubbles li{--tint:var(--surface); position:relative; isolation:isolate; width:88%; padding:1.5rem 1.7rem; border-radius:30px 30px 30px 6px;}
+.rs-bubbles li:nth-child(even){--tint:var(--rs-butter); justify-self:end; border-radius:30px 30px 6px 30px;}
+.rs-bubbles li::before, .rs-story::before{content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; background:var(--tint);}
+.rs-ask{font-size:clamp(1.18rem,1.8vw,1.4rem); font-weight:700; line-height:1.35;}
+.rs-bubbles p + p{margin-top:.5rem;}
+
+/* ---------- Our Growing Bodies ---------- */
+.rs-trio{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.9rem; align-items:end;}
+.rs-trio .rs-arch:nth-child(2){margin-bottom:2.2rem;}
+.rs-jump{position:sticky; top:66px; z-index:20; background:var(--surface); border-block:1px solid var(--line);}
+.rs-jump-row{position:relative; display:flex; gap:.4rem; width:min(1180px,100%); margin-inline:auto; padding:.5rem 4vw; overflow-x:auto; justify-content:safe center; scrollbar-width:none; scroll-behavior:smooth;}
+.rs-jump-row::-webkit-scrollbar{display:none;}
+.rs-jump a{flex:none; display:flex; align-items:center; min-height:44px; padding:0 1.1rem; border-radius:999px; font-weight:700; font-size:.98rem; transition:background-color .3s, color .3s;}
+.rs-jump a:hover{background:var(--woo-beige);}
+.rs-jump a[aria-current]{background:var(--accent); color:var(--on-dark);}
+
+.rs-journey{padding-block:clamp(3rem,8vh,5rem) clamp(2rem,6vh,4rem);}
+.rs-stage{position:relative; display:grid; grid-template-columns:44% minmax(0,1fr); align-items:center; column-gap:clamp(2rem,7vw,6.5rem); padding-block:clamp(1.8rem,4.5vh,3rem); scroll-margin-top:125px;}
+.rs-stage:nth-child(even){grid-template-columns:minmax(0,1fr) 44%;}
+.rs-stage:nth-child(even) .rs-stage-art{order:2;}
+.rs-stage-art{width:min(100%,400px); justify-self:center;}
+.rs-stage-path{position:absolute; z-index:-1; left:0; top:50%; width:100%; height:100%; pointer-events:none; overflow:visible;}
+.rs-stage:nth-child(even) .rs-stage-path{transform:scaleX(-1);}
+.rs-stage:last-child .rs-stage-path{display:none;}
+.rs-stage-copy h2{font-size:clamp(2.6rem,5vw,4rem);}
+.rs-stage-copy > p{margin:.9rem 0 1.3rem; font-size:1.12rem; max-width:44ch;}
+.rs-stage-copy ul{list-style:none; display:grid; gap:.6rem; justify-items:start;}
+.rs-stage-copy li{padding:.7rem 1.2rem; border-radius:16px; background:var(--woo-beige); font-weight:700;}
+
+.rs-draw{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:2rem clamp(2rem,6vw,5rem); align-items:center;}
+.rs-draw .lead{margin-top:1rem;}
+.rs-blanks{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.1rem;}
+.rs-blanks span{aspect-ratio:3/4; border:3px dashed var(--accent); border-radius:50% 50% 24px 24px / 37.5% 37.5% 24px 24px; background:var(--surface);}
+
+/* ---------- How We Honour Woo ---------- */
+.rs-stories{display:grid; gap:1.6rem; padding-bottom:clamp(2rem,6vh,4rem);}
+.rs-story{position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); align-items:center; gap:clamp(1.5rem,5vw,4.5rem); padding:clamp(1.8rem,5vw,4rem); border-radius:36px;}
+.rs-story:nth-child(even){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);}
+.rs-story:nth-child(even) .rs-story-art{order:2;}
+.rs-story-japan{--tint:var(--rs-peach);} .rs-story-fiji{--tint:var(--blue);} .rs-story-india{--tint:var(--rs-butter);}
+.rs-story-art img{width:auto; height:auto; max-height:420px; margin-inline:auto;}
+.rs-story h2{font-size:clamp(2.8rem,5.4vw,4.4rem);}
+.rs-story-copy p{margin-top:1rem; max-width:54ch; font-size:1.1rem;}
+
+/* ---------- Next activities ---------- */
+.rs-next{padding-block:calc(72px + clamp(2rem,6vh,3.5rem)) clamp(2rem,5vh,3rem);}
+.rs-next h2{margin-bottom:1.6rem;}
+
+/* ============================================================
+   MOTION: watercolour.
+   One idea, used everywhere: colour soaks into the paper. Three
+   drops of the same painted shape (wash.webp, used as a mask)
+   spread until they meet. Words never wait for it; only colour
+   and pictures do.
+   The paint itself (soak, write) is in styles.css.
+   ============================================================ */
+.rs{interpolate-size:allow-keywords;}
+/* opening pictures paint themselves in as the page opens */
+.rs-hero-art, .rs-hero .rs-blob{animation:soak 2.2s var(--soak) .1s backwards;}
+.rs-trio .rs-arch::before{animation:soak 1.5s var(--soak) .1s backwards;}
+.rs-trio .rs-arch img{animation:soak 1.7s var(--soak) .4s backwards;}
+.rs-trio .rs-arch:nth-child(2)::before{animation-delay:.3s;} .rs-trio .rs-arch:nth-child(2) img{animation-delay:.6s;}
+.rs-trio .rs-arch:nth-child(3)::before{animation-delay:.5s;} .rs-trio .rs-arch:nth-child(3) img{animation-delay:.8s;}
+
+/* the handwritten title is written, left to right */
+.rs .rs-hero h1{
+  padding:.2em .12em; margin:-.2em -.12em;             /* room for the letters' overhang inside the mask */
+  animation:write 1.6s cubic-bezier(.4,.1,.4,1) .1s backwards;
+}
+/* the opening picture waits until it has loaded; the title never waits */
+.rs-hold .rs-hero :not(h1), .rs-hold .rs-hero *::before{animation-play-state:paused !important;}
+.rs-hold .rs-trail-path{visibility:hidden;}
+
+/* further down: resources.js adds .rs-dry, then .rs-wet when each comes into view */
+.rs-dry:is(.rs-card,.rs-story,.rs-bubbles li)::before, .rs-dry.rs-arch::before{animation:soak 1.7s var(--soak) calc(var(--turn,0)*140ms) backwards var(--play);}
+.rs-dry.rs-card .rs-scene, .rs-dry .rs-story-pic, .rs-dry.rs-arch img{animation:soak 1.9s var(--soak) calc(var(--turn,0)*140ms + 260ms) backwards var(--play);}
+.rs-dry{--play:paused;} .rs-dry.rs-wet{--play:running;}
+
+/* A card answers first: its own colour deepens from where the pointer came in,
+   and its name is underlined. The button waits for you to reach it. */
+.rs-card::after{
+  content:""; position:absolute; z-index:-1; left:var(--x,50%); top:var(--y,60%); width:360%; aspect-ratio:1;
+  background:var(--deep); mask:var(--wash) center/100% no-repeat;
+  translate:-50% -50%; scale:0; transition:scale .45s cubic-bezier(.5,0,.3,1); pointer-events:none;
+}
+@media (hover:hover){ .rs-card:hover::after{scale:1; transition:scale .8s var(--soak);} }
+.rs-card:has(a:is(:focus-visible,:active))::after{scale:1; transition:scale .3s ease-out;}
+
+/* names underline themselves in one stroke */
+.rs-card h3 a, .rs-card h2 a, .rs-stage-name{
+  background:linear-gradient(var(--accent),var(--accent)) 0 100%/0 2px no-repeat; transition:background-size .3s ease; padding-bottom:.1em;
+}
+.rs-card:is(:hover,:has(a:focus-visible)) :is(h2,h3) a, .rs-stages a:is(:hover,:focus-visible) .rs-stage-name{background-size:100% 2px; transition:background-size .55s var(--soak);}
+
+/* questions open and close smoothly (older browsers just open them) */
+@supports selector(::details-content){
+  .rs-questions .faq-item::details-content{block-size:0; overflow:clip; opacity:0; transition:block-size .3s var(--out), opacity .16s ease, content-visibility .3s allow-discrete;}
+  .rs-questions .faq-item[open]::details-content{block-size:auto; opacity:1; transition:block-size .5s var(--out), opacity .35s ease .08s, content-visibility .5s allow-discrete;}
+}
+
+/* life-stage menu: one marker slides between the names (a window cut in a
+   full-width strip, so nothing is laid out again while it moves) */
+.rs-jump-pill{position:absolute; left:0; top:.5rem; height:44px; background:var(--accent); opacity:0; transition:clip-path .55s var(--out), opacity .2s;}
+.rs-jump-pill.on{opacity:1;}
+.rs-jump a{position:relative;}
+.rs-jump .has-pill a[aria-current]{background:none;}
+
+/* between Resources pages, a card's picture carries over to become the next
+   page's opening picture (browsers without this just change page) */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto;}}
+.rs #site-header{view-transition-name:rs-header;}
+.rs-art{view-transition-name:rs-art;}                  /* the matching card is named in resources-head.php */
+::view-transition-group(*){animation-duration:.6s; animation-timing-function:cubic-bezier(.3,.05,.2,1);}
+/* the paper stays put while the page on it changes */
+::view-transition{background:var(--rs-paper) url("brand/bg-watercolour.jpg") center/cover;}
+/* the old picture stays on top until the new one has had time to load, then clears */
+::view-transition-image-pair(rs-art){isolation:auto;}
+::view-transition-old(rs-art), ::view-transition-new(rs-art){mix-blend-mode:normal; height:100%; object-fit:cover; overflow:clip;}
+::view-transition-new(rs-art){animation:none;}
+::view-transition-old(rs-art){z-index:1; animation:rsLeave .28s ease .24s both;}
+.rs-hold::view-transition-old(rs-art){animation-play-state:paused;}
+/* the old words leave before the new ones arrive, so they never overlap */
+::view-transition-old(root){animation:rsLeave .16s ease-in both;}
+::view-transition-new(root){animation:rsArrive .34s ease-out .18s both;}
+@keyframes rsLeave{to{opacity:0;}} @keyframes rsArrive{from{opacity:0;}}
+/* it has just been carried in, so it doesn't need painting again */
+.rs-carried :is(.rs-hero .rs-blob, .rs-trio .rs-arch:first-child, .rs-trio .rs-arch:first-child img, .rs-dry.rs-card .rs-scene),
+.rs-carried :is(.rs-trio .rs-arch:first-child, .rs-dry.rs-card)::before{animation:none;}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:920px){
+  .rs-hero, .rs-intro, .rs-find, .rs-talk, .rs-draw, .rs-join{grid-template-columns:minmax(0,1fr);}
+  .rs-hero-art{max-width:560px; margin-inline:auto;}
+  .rs-trail-path{display:none;}
+  .rs-cards, .rs-cards.two{grid-template-columns:minmax(0,1fr); max-width:560px; margin-inline:auto;}
+  .rs-talk-art{position:static;}
+  .rs-talk-art img{width:min(62%,260px); margin-inline:auto;}
+  .rs-trio{max-width:520px; margin-inline:auto; width:100%;}
+  .rs-stages{
+    grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:min(42vw,210px);
+    overflow-x:auto; scroll-snap-type:x proximity; padding:12px 4vw 12px; margin-inline:-4vw; scroll-padding-inline:4vw;
+  }
+  .rs-stages li{scroll-snap-align:start;}
+}
+@media (max-width:760px){
+  .rs-stage, .rs-stage:nth-child(even){grid-template-columns:minmax(0,1fr); row-gap:1.4rem; padding-block:2rem;}
+  .rs-stage:nth-child(even) .rs-stage-art, .rs-story:nth-child(even) .rs-story-art{order:0;}
+  .rs-stage-art{width:min(74%,300px);}
+  .rs-stage-path{display:none;}
+  .rs-jump-row{justify-content:flex-start;}
+  .rs-story, .rs-story:nth-child(even){grid-template-columns:minmax(0,1fr); border-radius:28px;}
+  .rs-story-art img{max-height:270px;}
+  .rs-support{grid-template-columns:minmax(0,1fr);}
+  .rs-support .rs-scene{order:-1; min-height:0; aspect-ratio:16/10;}
+  .rs-support .rs-scene-fg{width:88%;}
+  .rs-wave{height:40px;}
+  .rs-band{margin-top:40px;}
+  .rs-bubbles li{width:94%;}
+}
+@media (max-width:640px){
+  .rs-btns .btn{width:100%;}
+}
+/* styles.css already stops every animation and transition on elements; these
+   are the parts its * rule can't reach */
+@media (prefers-reduced-motion:reduce){
+  .rs-jump-row{scroll-behavior:auto;}
+  .rs-questions .faq-item::details-content{animation:none !important; transition:none !important;}
+}
+/* parents and teachers may print these: never print a half-painted page */
+@media print{
+  .rs *, .rs *::before{animation:none !important;}
+  .rs-trail-path, .rs-stage-path, .rs-jump, .cookie-bar{display:none !important;}
+}
