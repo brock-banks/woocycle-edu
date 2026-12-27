@@ -19,7 +19,10 @@
   --rs-cake:#ffeedd;
   --rs-paper:#fdfcf9;                /* the paper's own tone while its texture loads */
   --rs-r:28px;
+  --rs-dusk:#ecd3c6;                /* the room before the candles are lit */
+  --rs-ripple:#f4efdc;              /* the painted rings on the pond */
   --out:cubic-bezier(.16,1,.3,1);
+  --lean:cubic-bezier(.35,0,.15,1);
 }
 .rs::before{background-color:var(--rs-paper);}
 .rs h1{font-size:clamp(3.1rem,7vw,6rem); line-height:.76; text-wrap:balance;}
@@ -39,7 +42,8 @@
   padding-block:clamp(2rem,5vh,3.5rem) clamp(2.5rem,7vh,5rem);
 }
 .rs-hero .lead{margin:1.4rem 0 1.9rem; max-width:44ch;}
-.rs-hero-art{width:100%; height:auto;}
+.rs-hero-art{position:relative; width:100%;}
+.rs-hero-art img{display:block; width:100%; height:auto;}
 .rs-hero-inner h1{font-size:clamp(2.9rem,5.8vw,5rem);}
 .rs-hero-inner .lead{margin-bottom:0;}
 .rs-back{margin-bottom:1.1rem; font-weight:700;}
@@ -154,8 +158,8 @@
 /* prompts as speech bubbles, taking turns from either side */
 .rs-talk{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); gap:2rem clamp(2rem,6vw,5rem);}
 .rs-talk-art{align-self:start; position:sticky; top:110px;}
-.rs-talk-art img{width:min(100%,330px); height:auto; margin-top:1.6rem;}
-.rs-talk-cake img{padding:1.2rem; background:var(--surface); border-radius:20px; transform:rotate(-2.5deg);}
+.rs-talk-art :is(img,.rs-drawing){width:min(100%,330px); height:auto; margin-top:1.6rem;}
+.rs-talk-cake .rs-drawing{padding:1.2rem; background:var(--surface); border-radius:20px; transform:rotate(-2.5deg);}
 .rs-bubbles{list-style:none; display:grid; gap:1.5rem;}
 .rs-bubbles li{--tint:var(--surface); position:relative; isolation:isolate; width:88%; padding:1.5rem 1.7rem; border-radius:30px 30px 30px 6px;}
 .rs-bubbles li:nth-child(even){--tint:var(--rs-butter); justify-self:end; border-radius:30px 30px 6px 30px;}
@@ -206,37 +210,90 @@
 .rs-next h2{margin-bottom:1.6rem;}
 
 /* ============================================================
-   MOTION: watercolour.
-   One idea, used everywhere: colour soaks into the paper. Three
-   drops of the same painted shape (wash.webp, used as a mask)
-   spread until they meet. Words never wait for it; only colour
-   and pictures do.
-   The paint itself (soak, write) is in styles.css.
+   MOTION
+   One rule: a picture only moves to do the thing it shows. The
+   candles are lit, Mum and Lina lean in to talk, the block on the
+   tower teeters, the pond ripples where it is touched, a child's
+   drawing is drawn. Nothing is hidden and nothing arrives; the
+   words and pictures are there when the page opens.
+   Each one happens once as its page opens. On a card it answers
+   the pointer or the keyboard and goes back afterwards.
    ============================================================ */
 .rs{interpolate-size:allow-keywords;}
-/* opening pictures paint themselves in as the page opens */
-.rs-hero-art, .rs-hero .rs-blob{animation:soak 2.2s var(--soak) .1s backwards;}
-.rs-trio .rs-arch::before{animation:soak 1.5s var(--soak) .1s backwards;}
-.rs-trio .rs-arch img{animation:soak 1.7s var(--soak) .4s backwards;}
-.rs-trio .rs-arch:nth-child(2)::before{animation-delay:.3s;} .rs-trio .rs-arch:nth-child(2) img{animation-delay:.6s;}
-.rs-trio .rs-arch:nth-child(3)::before{animation-delay:.5s;} .rs-trio .rs-arch:nth-child(3) img{animation-delay:.8s;}
+.rs-live{position:absolute; inset:0; width:100%; height:100%;}
+.rs-arch .rs-live{inset:auto auto 0 50%; width:auto; height:var(--h); aspect-ratio:598/493; transform:translateX(calc(var(--cx) * -1));}
+.rs-live g{transform-box:fill-box;}
 
-/* the handwritten title is written, left to right */
-.rs .rs-hero h1{
-  padding:.2em .12em; margin:-.2em -.12em;             /* room for the letters' overhang inside the mask */
-  animation:write 1.6s cubic-bezier(.4,.1,.4,1) .1s backwards;
+/* the candles: lit one after another, then the flames settle */
+.rs-flame{transform-origin:50% 100%;}
+@keyframes rsLight{from{scale:0;} 60%{scale:1.25 1.4;} to{scale:1;}}
+@keyframes rsSettle{
+  0%,100%{rotate:0deg; scale:1;} 14%{rotate:-7deg; scale:.94 1.1;} 30%{rotate:5deg; scale:1.05 .93;}
+  48%{rotate:-3.5deg; scale:.97 1.06;} 66%{rotate:2deg; scale:1.02 .97;} 84%{rotate:-1deg;}
 }
-/* the opening picture waits until it has loaded; the title never waits */
-.rs-hold .rs-hero :not(h1), .rs-hold .rs-hero *::before{animation-play-state:paused !important;}
-.rs-hold .rs-trail-path{visibility:hidden;}
+/* the room is a little darker until they are */
+@keyframes rsGlow{from{background-color:var(--rs-dusk);}}
+.rs-hero .rs-flame{animation:rsLight .42s var(--out) calc(.7s + var(--n)*.32s) backwards, rsSettle 2.6s ease-in-out calc(1.1s + var(--n)*.32s);}
+.rs-hero .rs-scene-cake{animation:rsGlow 1.1s ease-out .75s backwards;}
 
-/* further down: resources.js adds .rs-dry, then .rs-wet when each comes into view */
-.rs-dry:is(.rs-card,.rs-story,.rs-bubbles li)::before, .rs-dry.rs-arch::before{animation:soak 1.7s var(--soak) calc(var(--turn,0)*140ms) backwards var(--play);}
-.rs-dry.rs-card .rs-scene, .rs-dry .rs-story-pic, .rs-dry.rs-arch img{animation:soak 1.9s var(--soak) calc(var(--turn,0)*140ms + 260ms) backwards var(--play);}
-.rs-dry{--play:paused;} .rs-dry.rs-wet{--play:running;}
+/* Mum and Lina: each half leans from below the picture, as if from the hips */
+.rs-lina{clip-path:inset(-10% 60% -10% -10%); transform-origin:10% 190%;}
+.rs-mum{clip-path:inset(-10% -10% -10% 40%); transform-origin:92% 190%;}
+@keyframes rsLeanLina{from{rotate:-3.4deg; translate:0 2.5%;}}
+@keyframes rsLeanMum{from{rotate:3deg; translate:0 2.5%;}}
+.rs-hero .rs-lina{animation:rsLeanLina 1s var(--lean) .55s backwards;}
+.rs-hero .rs-mum{animation:rsLeanMum 1.1s var(--lean) .75s backwards;}
 
-/* A card answers first: its own colour deepens from where the pointer came in,
-   and its name is underlined. The button waits for you to reach it. */
+/* the top block tips on one corner, then the other, and stays up */
+.rs-block{transform-origin:100% 88%;}
+@keyframes rsTeeter{
+  0%{transform-origin:97% 88%; rotate:0deg; animation-timing-function:cubic-bezier(.2,.6,.4,1);}
+  22%{transform-origin:97% 88%; rotate:9deg; animation-timing-function:cubic-bezier(.6,0,.9,.5);}
+  44%{transform-origin:97% 88%; rotate:0deg; animation-timing-function:step-end;}
+  44.1%{transform-origin:3% 88%; rotate:0deg; animation-timing-function:cubic-bezier(.2,.6,.4,1);}
+  58%{transform-origin:3% 88%; rotate:-4.5deg; animation-timing-function:cubic-bezier(.6,0,.9,.5);}
+  72%{transform-origin:3% 88%; rotate:0deg; animation-timing-function:step-end;}
+  72.1%{transform-origin:97% 88%; rotate:0deg; animation-timing-function:cubic-bezier(.2,.6,.4,1);}
+  80%{transform-origin:97% 88%; rotate:1.8deg; animation-timing-function:cubic-bezier(.6,0,.9,.5);}
+  88%,100%{transform-origin:97% 88%; rotate:0deg;}
+}
+.rs-hero .rs-block{animation:rsTeeter 1.5s .7s;}
+
+/* the pond: rings from her feet as the page opens, then from wherever the
+   water is touched (resources.js) */
+.rs-pond{position:absolute; inset:0; width:100%; height:100%; pointer-events:none;}
+.rs-ring{fill:none; stroke:var(--rs-ripple); stroke-width:5; opacity:0; transform-box:fill-box; transform-origin:center; animation:rsRing 2.4s cubic-bezier(.2,.55,.5,1) calc(.5s + var(--n,0)*.42s);}
+.rs-ring.touch{animation-delay:0s;}
+@keyframes rsRing{from{scale:.06; opacity:0; stroke-width:12;} 12%{opacity:.95;} to{scale:1; opacity:0; stroke-width:3;}}
+
+/* the child's drawing: a blank sheet, then stroke by stroke once it is in view */
+.rs-drawing{display:block; aspect-ratio:700/640;}
+#rs-strokes path{fill:none; stroke:var(--surface); stroke-linejoin:round; stroke-dasharray:1 2;}
+.rs-drawing.is-blank image, .rs-drawing.is-drawn image{mask:url(#rs-strokes);}
+.rs-drawing.is-blank path{stroke-dashoffset:1.01;}
+.rs-drawing.is-drawn path{animation:rsStroke var(--for) cubic-bezier(.45,.1,.5,.95) calc(.3s + var(--at)) backwards;}
+@keyframes rsStroke{from{stroke-dashoffset:1.01;} to{stroke-dashoffset:0;}}
+
+/* an opening picture waits until it has loaded, and can be seen, before it does anything */
+.rs-hold .rs-hero *, .rs-wait *{animation-play-state:paused !important;}
+
+/* On a card the same things happen when you point at it or reach it by keyboard.
+   Touch screens can't point, so there the pictures are already at their best. */
+@media (hover:hover){
+  .rs-card .rs-flame{scale:0; transition:scale .16s ease-in;}
+  .rs-card .rs-scene-cake{background-color:var(--rs-dusk); transition:background-color .3s ease;}
+  .rs-card .rs-lina, .rs-card .rs-mum{transition:rotate .45s ease-out, translate .45s ease-out;}
+  .rs-card .rs-lina{rotate:-3.4deg; translate:0 2.5%;}
+  .rs-card .rs-mum{rotate:3deg; translate:0 2.5%;}
+}
+.rs-card:is(:hover,:has(a:focus-visible)) .rs-flame{scale:1; transition:scale .34s var(--out) calc(.06s + var(--n)*.14s); animation:rsSettle 2.4s ease-in-out calc(.4s + var(--n)*.14s);}
+.rs-card:is(:hover,:has(a:focus-visible)) .rs-scene-cake{background-color:var(--rs-cake); transition:background-color .6s ease .1s;}
+.rs-card:is(:hover,:has(a:focus-visible)) :is(.rs-lina,.rs-mum){rotate:0deg; translate:0 0; transition:rotate .6s var(--lean), translate .6s var(--lean);}
+.rs-card:is(:hover,:has(a:focus-visible)) .rs-mum{transition-delay:.09s;}
+.rs-card:is(:hover,:has(a:focus-visible)) .rs-block{animation:rsTeeter 1.3s;}
+
+/* The rest of the card answers with it: its colour deepens from where the pointer
+   came in and its name is underlined. The button waits for you to reach it. */
 .rs-card::after{
   content:""; position:absolute; z-index:-1; left:var(--x,50%); top:var(--y,60%); width:360%; aspect-ratio:1;
   background:var(--deep); mask:var(--wash) center/100% no-repeat;
@@ -251,16 +308,20 @@
 }
 .rs-card:is(:hover,:has(a:focus-visible)) :is(h2,h3) a, .rs-stages a:is(:hover,:focus-visible) .rs-stage-name{background-size:100% 2px; transition:background-size .55s var(--soak);}
 
-/* questions open and close smoothly (older browsers just open them) */
+/* an answer is uncovered from under its question; its words stand still
+   (older browsers just open it) */
 @supports selector(::details-content){
-  .rs-questions .faq-item::details-content{block-size:0; overflow:clip; opacity:0; transition:block-size .3s var(--out), opacity .16s ease, content-visibility .3s allow-discrete;}
-  .rs-questions .faq-item[open]::details-content{block-size:auto; opacity:1; transition:block-size .5s var(--out), opacity .35s ease .08s, content-visibility .5s allow-discrete;}
+  .rs-questions .faq-item::details-content{block-size:0; overflow:clip; transition:block-size .24s ease-in, content-visibility .24s allow-discrete;}
+  .rs-questions .faq-item[open]::details-content{block-size:auto; transition:block-size .42s var(--lean), content-visibility .42s allow-discrete;}
 }
 
-/* life-stage menu: one marker slides between the names (a window cut in a
-   full-width strip, so nothing is laid out again while it moves) */
-.rs-jump-pill{position:absolute; left:0; top:.5rem; height:44px; background:var(--accent); opacity:0; transition:clip-path .55s var(--out), opacity .2s;}
-.rs-jump-pill.on{opacity:1;}
+/* life-stage menu: the marker walks to the stage you are reading and the sandy
+   path follows it from birth, so the menu shows how much of a life has gone by
+   (two windows cut in full-width strips: nothing is laid out again) */
+.rs-jump-pill, .rs-jump-past{position:absolute; left:0; top:.5rem; height:44px; opacity:0; transition:clip-path .55s var(--out);}
+.rs-jump-pill{background:var(--accent);}
+.rs-jump-past{background:var(--rs-sand); transition-duration:.75s;}
+.rs-jump-pill.on, .rs-jump-past.on{opacity:1;}
 .rs-jump a{position:relative;}
 .rs-jump .has-pill a[aria-current]{background:none;}
 
@@ -282,9 +343,10 @@
 ::view-transition-old(root){animation:rsLeave .16s ease-in both;}
 ::view-transition-new(root){animation:rsArrive .34s ease-out .18s both;}
 @keyframes rsLeave{to{opacity:0;}} @keyframes rsArrive{from{opacity:0;}}
-/* it has just been carried in, so it doesn't need painting again */
-.rs-carried :is(.rs-hero .rs-blob, .rs-trio .rs-arch:first-child, .rs-trio .rs-arch:first-child img, .rs-dry.rs-card .rs-scene),
-.rs-carried :is(.rs-trio .rs-arch:first-child, .rs-dry.rs-card)::before{animation:none;}
+/* carried in from its card, a picture has already done its part: the flames only
+   settle after the journey */
+.rs-carried .rs-hero :is(.rs-lina,.rs-mum,.rs-scene-cake,.rs-block){animation:none;}
+.rs-carried .rs-hero .rs-flame{animation:rsSettle 2.4s ease-in-out calc(.6s + var(--n)*.12s);}
 
 /* ============================================================
    RESPONSIVE
@@ -295,7 +357,7 @@
   .rs-trail-path{display:none;}
   .rs-cards, .rs-cards.two{grid-template-columns:minmax(0,1fr); max-width:560px; margin-inline:auto;}
   .rs-talk-art{position:static;}
-  .rs-talk-art img{width:min(62%,260px); margin-inline:auto;}
+  .rs-talk-art :is(img,.rs-drawing){width:min(62%,260px); margin-inline:auto;}
   .rs-trio{max-width:520px; margin-inline:auto; width:100%;}
   .rs-stages{
     grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:min(42vw,210px);
@@ -329,6 +391,8 @@
 }
 /* parents and teachers may print these: never print a half-painted page */
 @media print{
-  .rs *, .rs *::before{animation:none !important;}
+  .rs *, .rs *::before{animation:none !important; transition:none !important;}
+  .rs-card :is(.rs-flame,.rs-lina,.rs-mum){scale:1; rotate:0deg; translate:0 0;}
+  .rs-drawing image{mask:none !important;}
   .rs-trail-path, .rs-stage-path, .rs-jump, .cookie-bar{display:none !important;}
 }
