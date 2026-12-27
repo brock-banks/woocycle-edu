@@ -1,12 +1,14 @@
 // ============================================================
-// Resources pages: motion. Loads after app.js.
+// Resources pages: the motion that depends on the reader. Loads
+// after app.js. What each picture does is in resources.css.
 //
-// One idea: watercolour. The sandy path is brushed on just ahead of
-// the reader, and colour soaks into each card, arch and panel as it
-// comes into view. The painting itself is in resources.css.
+// - the life-stage menu follows the stage being read
+// - the pond ripples where it is touched
+// - the child's drawing is drawn when it comes into view
+// - the sandy path is brushed on just ahead of the reader
 //
-// This script adds the "not painted yet" state, so without it (or
-// with reduced motion) the pages are simply finished.
+// Without this script, or with reduced motion, the pages are
+// simply finished.
 // ============================================================
 (() => {
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -15,22 +17,31 @@
   const row = document.querySelector('.rs-jump-row');
   if (row) {
     const links = [...row.querySelectorAll('a')];
-    const pill = document.createElement('span');
-    pill.className = 'rs-jump-pill';
-    pill.setAttribute('aria-hidden', 'true');
-    row.prepend(pill);
+    const [past, pill] = ['rs-jump-past', 'rs-jump-pill'].map(name => {
+      const strip = document.createElement('span');
+      strip.className = name;
+      strip.setAttribute('aria-hidden', 'true');
+      return strip;
+    });
+    row.prepend(past, pill);
     row.classList.add('has-pill');
 
     const placePill = () => {
       const a = row.querySelector('a[aria-current]');
       if (!a) return;
       const first = !pill.classList.contains('on');
-      if (first) pill.style.transition = 'none';      // appear in place, slide afterwards
-      pill.style.width = '0';                          // measure the row without the strip itself
+      const strips = [past, pill];
+      strips.forEach(s => {
+        if (first) s.style.transition = 'none';        // appear in place, move afterwards
+        s.style.width = '0';                           // measure the row without the strips
+      });
       const wide = row.scrollWidth;
-      pill.style.width = wide + 'px';
-      pill.style.clipPath = `inset(0 ${wide - a.offsetLeft - a.offsetWidth}px 0 ${a.offsetLeft}px round 22px)`;
-      if (first) { void pill.offsetWidth; pill.style.transition = ''; pill.classList.add('on'); }
+      strips.forEach(s => {
+        const from = s === past ? links[0] : a;        // the path starts at Baby
+        s.style.width = wide + 'px';
+        s.style.clipPath = `inset(0 ${wide - a.offsetLeft - a.offsetWidth}px 0 ${from.offsetLeft}px round 22px)`;
+      });
+      if (first) { void pill.offsetWidth; strips.forEach(s => { s.style.transition = ''; s.classList.add('on'); }); }
     };
     const spy = new IntersectionObserver(entries => entries.forEach(e => {
       if (!e.isIntersecting) return;
@@ -47,28 +58,56 @@
 
   if (calm) return;
 
-  let wake = () => {};                                // set below, once there is a path
+  // ---------- On a phone the opening picture may be further down: it waits to be seen ----------
+  const opening = document.querySelector('.rs-hero > :last-child');
+  if (opening && opening.getBoundingClientRect().top > window.innerHeight * 0.6) {
+    opening.classList.add('rs-wait');
+    new IntersectionObserver((entries, seen) => {
+      if (!entries.some(e => e.isIntersecting)) return;
+      seen.disconnect();
+      opening.classList.remove('rs-wait');
+    }, { threshold: 0.55 }).observe(opening);
+  }
 
-  // ---------- Colour soaks in as things come into view ----------
-  const soak = new IntersectionObserver(entries => {
-    let turn = 0;
-    entries.filter(e => e.isIntersecting).forEach(e => {
-      const el = e.target;
-      el.style.setProperty('--turn', turn++);         // neighbours follow one another
-      el.classList.add('rs-wet');
-      soak.unobserve(el);
-      setTimeout(() => { el.classList.add('rs-set'); wake(); }, 900);
-      setTimeout(() => el.classList.remove('rs-dry', 'rs-wet'), 2400 + turn * 140);
-    });
-  }, { threshold: 0.2 });
-  document.querySelectorAll('.rs-card, .rs-stages .rs-arch, .rs-stage .rs-arch, .rs-story, .rs-bubbles li').forEach(el => {
-    el.classList.add('rs-dry');
-    soak.observe(el);
-  });
+  // ---------- The pond ripples where it is touched ----------
+  const pond = document.querySelector('.rs-pond');
+  if (pond) {
+    const art = pond.parentElement, water = pond.querySelector('g[mask]');
+    const { x: left, y: top, width, height } = pond.querySelector('mask image').getBBox();
+    let lastRing = 0;
+    const touch = e => {
+      const box = pond.getBoundingClientRect();
+      const x = (e.clientX - box.left) / box.width * 1400, y = (e.clientY - box.top) / box.height * 1238;
+      if (x < left || x > left + width || y < top || y > top + height) return;
+      if (e.type === 'pointermove' && e.timeStamp - lastRing < 320) return;
+      lastRing = e.timeStamp;
+      const spot = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      spot.setAttribute('transform', `translate(${x} ${y})`);
+      spot.innerHTML = '<ellipse class="rs-ring touch" rx="150" ry="47"/>';
+      spot.addEventListener('animationend', () => spot.remove());
+      water.append(spot);
+    };
+    art.addEventListener('pointermove', touch, { passive: true });
+    art.addEventListener('pointerdown', touch, { passive: true });
+  }
+
+  // ---------- The child's drawing is drawn ----------
+  const drawing = document.querySelector('.rs-drawing');
+  if (drawing) {
+    drawing.classList.add('is-blank');
+    new IntersectionObserver((entries, seen) => {
+      if (!entries.some(e => e.isIntersecting)) return;
+      seen.disconnect();
+      drawing.classList.replace('is-blank', 'is-drawn');
+      drawing.addEventListener('animationend', () => {
+        if (drawing.getAnimations({ subtree: true }).every(a => a.playState === 'finished')) drawing.classList.remove('is-drawn');
+      });
+    }, { threshold: 0.6 }).observe(drawing);
+  }
 
   // ---------- The path is brushed on just ahead of the reader ----------
   const trails = [...document.querySelectorAll('.rs-trail-path path, .rs-stage-path path')]
-    .map(el => ({ el, steps: null, length: 0, shown: 0, from: el.closest('.rs-stage')?.querySelector('.rs-arch') }));
+    .map(el => ({ el, steps: null, length: 0, shown: 0 }));
   if (!trails.length) return;
 
   // The stroke keeps its width while the drawing stretches, so its dashes are
@@ -106,8 +145,6 @@
     let moving = false;
     trails.forEach(t => {
       if (!t.steps) return;
-      // a path sets off from behind its arch, so the arch has to be there first
-      if (t.from && !t.from.classList.contains('rs-set')) return;
       let reach = 0;
       for (const [y, len] of t.steps) { if (y > line) break; reach = len; }
       const goal = reach / t.length;
@@ -119,7 +156,7 @@
     running = moving;
     if (moving) requestAnimationFrame(frame);
   };
-  wake = () => {
+  const wake = () => {
     if (running) return;
     running = true;
     last = performance.now();
@@ -127,16 +164,7 @@
   };
 
   trails.forEach(measure);
-  // let the opening picture arrive first, then the path sets off from it
-  // (or straight away for someone who is already scrolling)
-  let started = false;
-  const start = () => {
-    if (started) return;
-    started = true;
-    window.addEventListener('scroll', wake, { passive: true });
-    new ResizeObserver(() => { trails.forEach(measure); wake(); }).observe(document.body);
-    wake();
-  };
-  setTimeout(start, 1300);
-  window.addEventListener('scroll', start, { passive: true, once: true });
+  window.addEventListener('scroll', wake, { passive: true });
+  new ResizeObserver(() => { trails.forEach(measure); wake(); }).observe(document.body);
+  wake();
 })();

@@ -105,7 +105,6 @@
   --veil:color-mix(in srgb, var(--surface) 62%, transparent);
   --scrim:color-mix(in srgb, var(--purple-deep) 60%, transparent);
   --error:#a3231b;
-  --stencil:#000;                    /* mask paint, never seen             */
 
   /* -- Motion: watercolour soaking into paper, and nothing else -- */
   --soak:cubic-bezier(.3,.05,.25,1);
@@ -250,7 +249,7 @@ header.scrolled{border-bottom-color:var(--line);}
   /* Maia Moore carries deep internal leading, so the optical gap between lines
      is much larger than the number suggests — pull the lines together. */
   line-height:.82;
-  margin:-.2em -.12em calc(clamp(.7rem,1.8vh,1.1rem) - .2em);   /* minus the room .write adds */
+  margin:0 0 clamp(.7rem,1.8vh,1.1rem);
   position:relative; z-index:2;
 }
 .wt-line{display:block;}
@@ -916,34 +915,6 @@ svg.flag{width:24px; height:14px; border-radius:2px; flex-shrink:0;}
   .amazon-stores{grid-template-columns:1fr;}
   .amazon-modal{padding:1.8rem 1.4rem 1.4rem;}
 }
-
-/* ============================================================
-   MOTION: watercolour, once, as a page opens.
-   The title is written and the picture soaks into the paper; everything
-   else is simply there. Colour spreads from three drops of one painted shape
-   (wash.webp, used as a mask). The mask lives inside the keyframes, so once the
-   paint is dry, or if nothing animates, there is no mask at all.
-   The Resources pages carry the same paint further down: resources.css.
-   ============================================================ */
-@keyframes soak{
-  from{
-    mask-image:var(--wash),var(--wash),var(--wash);
-    mask-repeat:no-repeat; mask-position:34% 38%,68% 30%,54% 70%; mask-size:0% auto,0% auto,0% auto;
-  }
-  38%{mask-size:78% auto,34% auto,46% auto;}
-  to{
-    mask-image:var(--wash),var(--wash),var(--wash);
-    mask-repeat:no-repeat; mask-position:34% 38%,68% 30%,54% 70%; mask-size:460% auto,380% auto,420% auto;
-  }
-}
-@keyframes write{
-  from{mask:linear-gradient(90deg,var(--stencil) 44%,transparent 56%) 100% 0/230% 100% no-repeat;}
-  to{mask:linear-gradient(90deg,var(--stencil) 44%,transparent 56%) 0 0/230% 100% no-repeat;}
-}
-.soak{animation:soak 2.2s var(--soak) .1s backwards;}
-.write{padding:.2em .12em; animation:write 1.6s cubic-bezier(.4,.1,.4,1) .1s backwards;}   /* room for the letters' overhang inside the mask */
-.page-hero .write{margin:-.2em -.12em calc(1.3rem - .2em);}
-.hero .write{margin:-.2em -.12em calc(1.2rem - .2em);}
 
 /* ---------- home rhythm ---------- */
 .home .community{padding:clamp(2.5rem,6vh,4rem) 0 clamp(3rem,7vh,4.5rem);}
